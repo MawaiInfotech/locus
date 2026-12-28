@@ -7,9 +7,9 @@ class AttendanceDetailBloc extends Cubit<AttendanceDetailState>{
 
   final AttendanceService attendanceService;
 
-  void init([String? selectedMonth])async{
+  void init([String? selectedMonth, int? selectedYear])async{
     emit(AttendanceDetailState.loading(state.attendanceDetailModel));
-    final attendanceDetailList = await attendanceService.getAttendanceDetail(selectedMonth ??"");
+    final attendanceDetailList = await attendanceService.getAttendanceDetail(selectedMonth ??"", selectedYear.toString() ?? "");
     emit(AttendanceDetailState.content(attendanceDetailList));
   }
 

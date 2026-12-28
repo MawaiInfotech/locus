@@ -134,13 +134,16 @@ class AttendanceService {
     } catch (e) {
       _handleError(e);
     }
+    return null;
   }
 
-  Future<AttendanceDetailSuppModel> getAttendanceDetail(String month) async {
+  Future<AttendanceDetailSuppModel> getAttendanceDetail(String month, String year) async {
     const url = '${root}get-attendance';
     final body = {
-      "month" : month
+      "month" : month,
+      "year" : year
     };
+    print(body);
     try {
       final response = await http.post(Uri.parse(url), body: json.encode(body),headers: getHeaders());
       final responseBody = json.decode(response.body);

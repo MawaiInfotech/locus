@@ -1,12 +1,9 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:locus/bloc/attendance_detail_bloc.dart';
-import 'package:locus/model/attendanceDetail_month_model.dart';
 import 'package:locus/model/attendancedetail_model.dart';
 import 'package:locus/pages/misspunchrequest_page.dart';
-import 'package:locus/routes/app_routes.dart';
 import 'package:locus/service/attendance_service.dart';
 import 'package:locus/state/attendance_detail_state.dart';
 import 'package:locus/themes/app_colors.dart';
@@ -15,7 +12,6 @@ import 'package:locus/widgets/app_top_bar.dart';
 import 'package:provider/provider.dart';
 
 import '../model/attendance_detail_supp_model.dart';
-import '../model/teamattendance_supp_model.dart';
 
 class AttendanceDetailPage extends StatefulWidget {
   const AttendanceDetailPage({Key? key}) : super(key: key);
@@ -30,13 +26,20 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
 
   var selectedMonth = DateFormat('MMM').format(DateTime.now()).toUpperCase();
 
+  int selectedYear = DateTime.now().year;
+
+  List<int> get availableYears => [
+    DateTime.now().year,
+    DateTime.now().year - 1,
+  ];
+
   final date = DateFormat("dd-MM-yyyy").format(DateTime.now());
 
   @override
   void initState(){
   final attendanceService = Provider.of<AttendanceService>(context, listen: false);
   attendanceDetailBloc = AttendanceDetailBloc(attendanceService);
-  attendanceDetailBloc.init(selectedMonth);
+  attendanceDetailBloc.init(selectedMonth, selectedYear);
   super.initState();
   }
 
@@ -86,7 +89,7 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
   }
 
   Widget _buildLoading(AttendanceDetailSuppModel model){
-    return Center(child: CircularProgressIndicator());
+    return const Center(child: CircularProgressIndicator());
   }
 
   Widget _buildContent(AttendanceDetailSuppModel model){
@@ -170,7 +173,10 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
       width: ScreenSizeConfig.getFullWidth,
       decoration: BoxDecoration(
         color:AppColors.brown,
-        borderRadius: BorderRadius.only(topLeft: Radius.circular(20.dh), topRight: Radius.circular(20.dh))
+        borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(20.dh),
+            topRight: Radius.circular(20.dh),
+        )
       ),
       child: Padding(
         padding: EdgeInsets.all(5.0.dh),
@@ -239,26 +245,80 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
         ), textAlign: TextAlign.center,));
   }
 
-  _buildMonthDialogBox(AttendanceDetailSuppModel model) {
-    return InkWell(
-      onTap: () async {
-        _showMonthDialogue(model);
-      },
-      child: Padding(
-        padding: EdgeInsets.all(10.0.dw),
-        child: Material(
-            elevation: 10,
-            borderRadius: BorderRadius.circular(10.0.dw),
-            child: Padding(
-              padding: EdgeInsets.all(10.dw),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(model.attendance.isEmpty ? selectedMonth : model.attendance[0].month),
-                  const Icon(Icons.arrow_drop_down)
-                ],
+  Widget _buildMonthDialogBox(AttendanceDetailSuppModel model) {
+    return Padding(
+      padding: EdgeInsets.all(10.0.dw),
+      child: Row(
+        children: [
+
+          // MONTH DROPDOWN
+          Expanded(
+            flex: 2,
+            child: InkWell(
+              onTap: () {
+                _showMonthDialogue(model);
+              },
+              child: Material(
+                elevation: 5,
+                borderRadius: BorderRadius.circular(10.dw),
+                child: Padding(
+                  padding: EdgeInsets.all(12.dw),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        selectedMonth,
+                        style: TextStyle(fontSize: 16.dw),
+                      ),
+                      const Icon(Icons.arrow_drop_down),
+                    ],
+                  ),
+                ),
               ),
-            )),
+            ),
+          ),
+
+          SizedBox(width: 12.dw),
+
+          // YEAR DROPDOWN
+          Expanded(
+            flex: 1,
+            child: Material(
+              elevation: 5,
+              borderRadius: BorderRadius.circular(10.dw),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8.dw),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<int>(
+                    value: selectedYear,
+                    isExpanded: true,
+                    items: availableYears.map((year) {
+                      return DropdownMenuItem<int>(
+                        value: year,
+                        child: Text(
+                          year.toString(),
+                          style: TextStyle(fontSize: 16.dw),
+                        ),
+                      );
+                    }).toList(),
+                    onChanged: (year) {
+                      if (year != null) {
+                        setState(() {
+                          selectedYear = year;
+                        });
+
+                        attendanceDetailBloc.init(
+                          selectedMonth,
+                          selectedYear,
+                        );
+                      }
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -282,8 +342,16 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
                       children: [
                         InkWell(
                           onTap: () {
-                            attendanceDetailBloc.init(model.month[index].substring(0,3).toUpperCase());
-                            selectedMonth = model.month[index].substring(0,3).toUpperCase();
+                            setState(() {
+                              selectedMonth =
+                                  model.month[index].substring(0, 3).toUpperCase();
+                            });
+
+                            attendanceDetailBloc.init(
+                              selectedMonth,
+                              selectedYear,
+                            );
+
                             Navigator.pop(context);
                           },
                           child: Padding(
