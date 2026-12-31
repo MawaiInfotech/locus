@@ -10,7 +10,7 @@ import 'constant.dart';
 class ReferralService{
 
   Future<List<ReferralDetailModel>> getReferralDetailList(String employeeCode, String unitCode)async{
-    const url = root+ 'reference-list';
+    const url = '${root}reference-list';
     final body = {
       "emp_cd" : employeeCode,
       "unit_cd" : unitCode};
@@ -29,13 +29,13 @@ class ReferralService{
 
   //Create
   Future<RequestReffralModel?> getRequestRefrral() async {
-    const url = root + 'reference-create';
+    const url = '${root}reference-create';
     try {
       final response = await http.get(Uri.parse(url), headers: getHeaders());
       final responseBody = json.decode(response.body);
       return RequestReffralModel.fromJson(responseBody["data"]);
     } catch (e) {
-      print(e);
+    //  print(e);
       _handleError(e);
     }
     return null;
@@ -74,7 +74,7 @@ class ReferralService{
       'remark' : remark,
       'emp_cd': emplyeeCode
     };
-    const url = root + 'save-reference';
+    const url = '${root}save-reference';
     try {
       final response = await http.MultipartRequest("POST", Uri.parse(url));
       response.headers.addAll(getHeaders());
@@ -87,7 +87,7 @@ class ReferralService{
       response.files.add(await http.MultipartFile.fromPath('doc_file', file));
       var res = await response.send();
       // print("Data");
-       print(res);
+      // print(res);
       var results = await http.Response.fromStream(res);
       var finalres = jsonDecode(results.body) as Map<String,dynamic>;
 
@@ -98,9 +98,10 @@ class ReferralService{
       }
       // return res.reasonPhrase;
     } catch (e) {
-      print(e);
+      // print(e);
       _handleError(e);
     }
+    return null;
   }
 
 
